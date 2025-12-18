@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/104/104663.png">
+    
+    <title>Mobile App</title>
+    <style>
+        /* (Your previous styles remain exactly the same) */
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #333; background-color: #f9f9f9; overflow-x: hidden; }
+        header { background: #ffffff; padding: 15px 20px; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 5px rgba(0,0,0,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.2rem; font-weight: bold; color: #2563eb; text-decoration: none; }
+        .menu-btn { font-size: 1.5rem; cursor: pointer; padding: 5px; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 1001; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .sidebar { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: white; z-index: 1002; box-shadow: 2px 0 10px rgba(0,0,0,0.1); transition: left 0.3s ease-in-out; padding: 20px; display: flex; flex-direction: column; }
+        .overlay.active { opacity: 1; visibility: visible; }
+        .sidebar.active { left: 0; }
+        .close-btn { align-self: flex-end; font-size: 1.5rem; cursor: pointer; margin-bottom: 20px; color: #666; }
+        .sidebar nav a { display: block; padding: 15px 0; text-decoration: none; color: #333; font-size: 1.1rem; border-bottom: 1px solid #f0f0f0; }
+        .sidebar nav a:active { background-color: #f5f5f5; color: #2563eb; }
+        .hero { text-align: center; padding: 60px 20px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+        .hero h1 { font-size: 2rem; margin-bottom: 10px; }
+        .btn { display: inline-block; background: white; color: #2563eb; padding: 12px 30px; border-radius: 50px; text-decoration: none; font-weight: bold; margin-top: 15px;}
+        .container { padding: 30px 20px; max-width: 800px; margin: 0 auto; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        
+        /* New: Install Button Style (Hidden by default) */
+        #installBtn { display: none; background: #333; color: white; border: none; padding: 10px 20px; border-radius: 5px; margin-top: 20px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="close-btn" id="closeBtn">✕</div>
+        <nav>
+            <a href="#">Home</a>
+            <a href="#">Profile</a>
+            <a href="#">Settings</a>
+            <a href="#">Logout</a>
+        </nav>
+    </div>
+
+    <header>
+        <a href="#" class="logo">My App</a>
+        <div class="menu-btn" id="menuBtn">☰</div>
+    </header>
+
+    <section class="hero">
+        <h1>Welcome!</h1>
+        <p>This is now an installable app.</p>
+        <button id="installBtn">📲 Install App</button>
+    </section>
+
+    <div class="container">
+        <div class="card">
+            <h3>Offline Ready</h3>
+            <p>Once you load this page once, it will work even if you turn off your internet!</p>
+        </div>
+        <div class="card">
+            <h3>Full Screen</h3>
+            <p>If you add this to your home screen, the address bar will disappear.</p>
+        </div>
+    </div>
+
+    <script>
+        // Menu Logic (Same as before)
+        const menuBtn = document.getElementById('menuBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        function openMenu() { sidebar.classList.add('active'); overlay.classList.add('active'); document.body.style.overflow = 'hidden'; }
+        function closeMenu() { sidebar.classList.remove('active'); overlay.classList.remove('active'); document.body.style.overflow = 'auto'; }
+        menuBtn.addEventListener('click', openMenu);
+        closeBtn.addEventListener('click', closeMenu);
+        overlay.addEventListener('click', closeMenu);
+
+        // --- PWA INSTALL LOGIC ---
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+
+        let deferredPrompt;
+        const installBtn = document.getElementById('installBtn');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent Chrome 67 and earlier from automatically showing the prompt
+            e.preventDefault();
+            // Stash the event so it can be triggered later.
+            deferredPrompt = e;
+            // Update UI to notify the user they can add to home screen
+            installBtn.style.display = 'inline-block';
+
+            installBtn.addEventListener('click', (e) => {
+                // Hide our user interface that shows our A2HS button
+                installBtn.style.display = 'none';
+                // Show the prompt
+                deferredPrompt.prompt();
+                // Wait for the user to respond to the prompt
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the A2HS prompt');
+                    }
+                    deferredPrompt = null;
+                });
+            });
+        });
+    </script>
+</body>
+</html>

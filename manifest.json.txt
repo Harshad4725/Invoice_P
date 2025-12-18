@@ -1,0 +1,20 @@
+{
+  name My Mobile App,
+  short_name MobileApp,
+  start_url index.html,
+  display standalone,
+  background_color #ffffff,
+  theme_color #2563eb,
+  icons [
+    {
+      src httpscdn-icons-png.flaticon.com512104104663.png,
+      sizes 192x192,
+      type imagepng
+    },
+    {
+      src httpscdn-icons-png.flaticon.com512104104663.png,
+      sizes 512x512,
+      type imagepng
+    }
+  ]
+}
